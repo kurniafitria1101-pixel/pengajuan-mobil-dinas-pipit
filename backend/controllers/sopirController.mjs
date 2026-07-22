@@ -94,7 +94,6 @@ export const createSopir = async (req, res) => {
         res.status(201).json({
             message: "Sopir berhasil ditambahkan"
         });
-
     } catch (error) {
 
         console.log(error);
@@ -106,6 +105,7 @@ export const createSopir = async (req, res) => {
     }
 
 };
+
 
 
 // ==============================
