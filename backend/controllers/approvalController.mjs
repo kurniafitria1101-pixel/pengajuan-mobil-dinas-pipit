@@ -194,10 +194,10 @@ export const updateApproval = async (req, res) => {
         const [result] = await db.query(
             `UPDATE approval
              SET
-                id_pengajuan=?,
-                id_admin=?,
-                status=?,
-                catatan=?
+                 id_pengajuan=?,
+                 id_admin=?,
+                 status=?,
+                 catatan=?
              WHERE id_approval=?`,
             [
                 id_pengajuan,

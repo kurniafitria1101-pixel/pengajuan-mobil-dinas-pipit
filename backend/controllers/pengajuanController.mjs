@@ -13,6 +13,7 @@ export const getPengajuans = async (req, res) => {
                 u.nama_lengkap,
                 m.plat_nomor,
                 m.merk,
+                m.tipe,
                 s.nama_sopir
             FROM pengajuan_rental p
             JOIN users u
@@ -514,6 +515,59 @@ export const deletePengajuan = async (req, res) => {
 
         res.status(500).json({
             message: error.message
+        });
+
+    }
+
+};
+
+
+// ==============================
+// Update status pengajuan (Admin)
+// ==============================
+
+export const updateStatusPengajuan = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        const { status } = req.body;
+
+
+        if (!status) {
+
+            return res.status(400).json({
+                message: "Status wajib diisi"
+            });
+
+        }
+
+
+        await db.query(
+            `
+            UPDATE pengajuan_rental
+            SET status=?
+            WHERE id_pengajuan=?
+            `,
+            [
+                status,
+                id
+            ]
+        );
+
+
+        res.json({
+            message: "Status pengajuan berhasil diubah"
+        });
+
+
+    } catch(error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            message:error.message
         });
 
     }

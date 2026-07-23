@@ -5,7 +5,8 @@ import {
     getPengajuanById,
     createPengajuan,
     updatePengajuan,
-    deletePengajuan
+    deletePengajuan,
+    updateStatusPengajuan
 } from '../controllers/pengajuanController.mjs';
 
 import { verifyToken } from '../middlewares/authMiddleware.mjs';
@@ -42,4 +43,14 @@ router.delete(
     deletePengajuan
 );
 
+
+
+// Admin update status pengajuan
+
+router.put(
+    '/status/:id',
+    verifyToken,
+    authorizeRole(1),
+    updateStatusPengajuan
+);
 export default router;
