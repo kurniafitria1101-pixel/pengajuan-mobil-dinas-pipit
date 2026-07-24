@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 function Login() {
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+
+    const navigate = useNavigate();
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -35,6 +38,23 @@ function Login() {
 
 
             alert("Login berhasil");
+
+            const role = response.data.user.role;
+
+
+            if(role === 1){
+
+                navigate("/admin/dashboard");
+
+            }else if(role === 2){
+
+                navigate("/pegawai/dashboard");
+
+            }else if(role === 3){
+
+                navigate("/pimpinan/dashboard");
+
+            }
 
 
         } catch (error) {

@@ -3,6 +3,7 @@ import express from 'express';
 import {
     getPengajuans,
     getPengajuanById,
+    getPengajuanByUser,
     createPengajuan,
     updatePengajuan,
     deletePengajuan,
@@ -16,6 +17,14 @@ const router = express.Router();
 
 // Semua user yang login boleh melihat pengajuan
 router.get('/', verifyToken, getPengajuans);
+
+// Pegawai melihat pengajuan miliknya sendiri
+router.get(
+    '/user',
+    verifyToken,
+    authorizeRole(2),
+    getPengajuanByUser
+);
 
 router.get('/:id', verifyToken, getPengajuanById);
 

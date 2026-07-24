@@ -16,6 +16,12 @@ import EditKendaraan from "./pages/admin/EditKendaraan";
 import DashboardPegawai from "./pages/pegawai/DashboardPegawai";
 import PengajuanPegawai from "./pages/pegawai/Pengajuan";
 import PengajuanAdmin from "./pages/admin/Pengajuan";
+import TambahPengajuan from "./pages/pegawai/TambahPengajuan";
+import PimpinanLayout from "./layouts/PimpinanLayout";
+import DashboardPimpinan from "./pages/pimpinan/DashboardPimpinan";
+import LaporanPimpinan from "./pages/pimpinan/LaporanPimpinan";
+
+
 function App(){
 
     return (
@@ -89,11 +95,39 @@ function App(){
                 />
 
                 <Route
+                    path="/pegawai/pengajuan/tambah"
+                    element={
+                        <PegawaiLayout>
+                            <TambahPengajuan />
+                        </PegawaiLayout>
+                    }
+                />
+
+                <Route
                     path="/admin/pengajuan"
                     element={
                         <AdminLayout>
                             <PengajuanAdmin/>
                         </AdminLayout>
+                    }
+                />
+
+
+                <Route
+                    path="/pimpinan/dashboard"
+                    element={
+                        <PimpinanLayout>
+                            <DashboardPimpinan />
+                        </PimpinanLayout>
+                    }
+                />
+
+                <Route
+                    path="/pimpinan/laporan"
+                    element={
+                        <PimpinanLayout>
+                            <LaporanPimpinan />
+                        </PimpinanLayout>
                     }
                 />
 

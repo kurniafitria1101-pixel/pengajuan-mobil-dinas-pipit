@@ -88,6 +88,55 @@ export const getPengajuanById = async (req, res) => {
 
 
 // ==============================
+// Get pengajuan berdasarkan user login
+// ==============================
+export const getPengajuanByUser = async (req, res) => {
+
+    try {
+
+        const id_user = req.user.id_user;
+
+
+        const [rows] = await db.query(
+            `
+            SELECT
+                p.*,
+                u.nama_lengkap,
+                m.plat_nomor,
+                m.merk,
+                m.tipe,
+                s.nama_sopir
+            FROM pengajuan_rental p
+            JOIN users u
+                ON p.id_user = u.id_user
+            JOIN mobil m
+                ON p.id_mobil = m.id_mobil
+            LEFT JOIN sopir s
+                ON p.id_sopir = s.id_sopir
+            WHERE p.id_user = ?
+            ORDER BY p.id_pengajuan DESC
+            `,
+            [id_user]
+        );
+
+
+        res.json(rows);
+
+
+    } catch(error){
+
+        console.log(error);
+
+        res.status(500).json({
+            message:error.message
+        });
+
+    }
+
+};
+
+
+// ==============================
 // Menambahkan pengajuan
 // ==============================
 export const createPengajuan = async (req, res) => {

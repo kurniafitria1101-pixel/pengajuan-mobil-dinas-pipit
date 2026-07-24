@@ -213,6 +213,10 @@ alter table pengajuan_rental AUTO_INCREMENT = 1;
 DESCRIBE pengajuan_rental;
 SELECT * FROM pengajuan_rental LIMIT 1;
 
+UPDATE pengajuan_rental
+SET lama_penggunaan = 1
+WHERE id_pengajuan = 1;
+
 
 -- ==============================================
 -- MEMBUAT TABEL APPROVAL
