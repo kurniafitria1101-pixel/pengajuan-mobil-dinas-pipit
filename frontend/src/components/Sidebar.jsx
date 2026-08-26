@@ -1,5 +1,15 @@
 import { Link, useNavigate } from "react-router-dom";
-import { FaUserCircle, FaSignOutAlt } from "react-icons/fa";
+import {
+    FaUserCircle,
+    FaSignOutAlt,
+    FaHome,
+    FaCar,
+    FaClipboardList,
+    FaUsers,
+    FaFileAlt,
+    FaUserCheck
+} from "react-icons/fa";
+
 import { useEffect, useState } from "react";
 
 
@@ -7,7 +17,6 @@ function Sidebar({ role }) {
 
 
     const navigate = useNavigate();
-
 
     const [user, setUser] = useState(null);
 
@@ -27,12 +36,40 @@ function Sidebar({ role }) {
 
     const handleLogout = () => {
 
+
+        const yakin = window.confirm(
+            "Apakah yakin ingin logout?"
+        );
+
+
+        if(!yakin){
+            return;
+        }
+
+
         localStorage.removeItem("token");
 
         localStorage.removeItem("user");
 
-        navigate("/login");
 
+        navigate("/login", {
+            replace:true
+        });
+
+
+    };
+
+
+
+    const menuStyle = {
+        color:"white",
+        textDecoration:"none",
+        display:"flex",
+        alignItems:"center",
+        gap:"12px",
+        padding:"10px 12px",
+        borderRadius:"8px",
+        marginBottom:"8px"
     };
 
 
@@ -41,198 +78,218 @@ function Sidebar({ role }) {
 
         <aside
             style={{
-                width:"250px",
-                background:"#211b8f",
+                width:"260px",
+                background:"#1e3a8a",
                 color:"white",
-                minHeight:"100vh",
+                height:"100vh",
+                position:"sticky",
+                top:0,
                 padding:"20px",
-                position:"relative",
-                boxSizing:"border-box"
+                boxSizing:"border-box",
+                display:"flex",
+                flexDirection:"column"
             }}
         >
 
 
-            <h3>
-                Rental Mobil Dinas
-            </h3>
+            {/* HEADER */}
+
+            <div>
+
+                <h2
+                    style={{
+                        margin:"0",
+                        fontSize:"22px"
+                    }}
+                >
+                    🚗 Rental Mobil
+                </h2>
 
 
-            <hr />
+                <small>
+                    Rental Mobil Dinas
+                </small>
+
+            </div>
 
 
-
-            {/* MENU ADMIN */}
-            {
-                role === 1 && (
-                    <>
-
-                        <Link
-                            to="/admin/dashboard"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Dashboard</p>
-                        </Link>
-
-
-
-                        <Link
-                            to="/admin/pengajuan"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Pengajuan</p>
-                        </Link>
+            <hr
+                style={{
+                    margin:"20px 0",
+                    borderColor:"rgba(255,255,255,0.3)"
+                }}
+            />
 
 
 
-                        <Link
-                            to="/admin/kendaraan"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Kendaraan</p>
-                        </Link>
+            {/* MENU */}
+
+            <div
+                style={{
+                    flex:1
+                }}
+            >
 
 
+                {
+                    role === 1 && (
 
-                        <Link
-                            to="/admin/sopir"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Sopir</p>
-                        </Link>
+                        <>
 
 
-
-                        <Link
-                            to="/admin/laporan"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Laporan</p>
-                        </Link>
+                            <Link
+                                to="/admin/dashboard"
+                                style={menuStyle}
+                            >
+                                <FaHome/>
+                                Dashboard
+                            </Link>
 
 
-                    </>
-                )
-            }
+                            <Link
+                                to="/admin/pengajuan"
+                                style={menuStyle}
+                            >
+                                <FaClipboardList/>
+                                Pengajuan
+                            </Link>
 
 
-
-            {/* MENU PEGAWAI */}
-            {
-                role === 2 && (
-                    <>
-
-                        <Link
-                            to="/pegawai/dashboard"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Dashboard</p>
-                        </Link>
+                            <Link
+                                to="/admin/kendaraan"
+                                style={menuStyle}
+                            >
+                                <FaCar/>
+                                Kendaraan
+                            </Link>
 
 
-
-                        <Link
-                            to="/pegawai/pengajuan"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Pengajuan Rental</p>
-                        </Link>
+                            <Link
+                                to="/admin/sopir"
+                                style={menuStyle}
+                            >
+                                <FaUsers/>
+                                Sopir
+                            </Link>
 
 
-                    </>
-                )
-            }
+                            <Link
+                                to="/admin/laporan"
+                                style={menuStyle}
+                            >
+                                <FaFileAlt/>
+                                Laporan
+                            </Link>
 
 
+                        </>
 
-
-            {/* MENU PIMPINAN */}
-            {
-                role === 3 && (
-                    <>
-
-
-                        <Link
-                            to="/pimpinan/dashboard"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Dashboard</p>
-                        </Link>
-
-
-
-                        <Link
-                            to="/pimpinan/laporan"
-                            style={{
-                                color:"white",
-                                textDecoration:"none"
-                            }}
-                        >
-                            <p>Laporan</p>
-                        </Link>
-
-
-                    </>
-                )
-            }
+                    )
+                }
 
 
 
 
 
+                {
+                    role === 2 && (
 
-            {/* PROFIL USER */}
+                        <>
+
+                            <Link
+                                to="/pegawai/dashboard"
+                                style={menuStyle}
+                            >
+                                <FaHome/>
+                                Dashboard
+                            </Link>
+
+
+                            <Link
+                                to="/pegawai/pengajuan"
+                                style={menuStyle}
+                            >
+                                <FaClipboardList/>
+                                Pengajuan Rental
+                            </Link>
+
+
+                        </>
+
+                    )
+                }
+
+
+
+
+
+                {
+                    role === 3 && (
+
+                        <>
+
+                            <Link
+                                to="/pimpinan/dashboard"
+                                style={menuStyle}
+                            >
+                                <FaHome/>
+                                Dashboard
+                            </Link>
+
+
+                            <Link
+                                to="/pimpinan/laporan"
+                                style={menuStyle}
+                            >
+                                <FaFileAlt/>
+                                Laporan
+                            </Link>
+
+
+                        </>
+
+                    )
+                }
+
+
+            </div>
+
+
+
+
+
+            {/* USER */}
+
             {
                 user && (
 
                     <div
                         style={{
-                            position:"absolute",
-                            bottom:"70px",
-                            left:"20px",
                             display:"flex",
                             alignItems:"center",
-                            gap:"10px"
+                            gap:"10px",
+                            marginBottom:"15px",
+                            padding:"10px",
+                            background:"rgba(255,255,255,0.1)",
+                            borderRadius:"10px"
                         }}
                     >
 
-
-                        <FaUserCircle size={35}/>
-
+                        <FaUserCircle size={40}/>
 
 
                         <div>
 
-                            <div>
+                            <div
+                                style={{
+                                    fontWeight:"bold"
+                                }}
+                            >
                                 {user.nama}
                             </div>
 
 
                             <small>
-
                                 {
                                     role === 1
                                         ? "Administrator"
@@ -240,7 +297,6 @@ function Sidebar({ role }) {
                                             ? "Pegawai"
                                             : "Pimpinan"
                                 }
-
                             </small>
 
 
@@ -255,34 +311,33 @@ function Sidebar({ role }) {
 
 
 
-
             {/* LOGOUT */}
+
             <button
 
                 onClick={handleLogout}
 
                 style={{
-                    position:"absolute",
-                    bottom:"25px",
-                    left:"20px",
-                    background:"transparent",
-                    border:"none",
-                    color:"white",
-                    cursor:"pointer",
-                    fontSize:"16px",
                     display:"flex",
                     alignItems:"center",
-                    gap:"8px"
+                    justifyContent:"center",
+                    gap:"10px",
+                    background:"#dc2626",
+                    color:"white",
+                    border:"none",
+                    padding:"12px",
+                    borderRadius:"8px",
+                    cursor:"pointer",
+                    fontSize:"15px"
                 }}
 
             >
 
-                <FaSignOutAlt />
+                <FaSignOutAlt/>
 
                 Logout
 
             </button>
-
 
 
 

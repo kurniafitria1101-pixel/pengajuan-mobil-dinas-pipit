@@ -11,10 +11,13 @@ export const getPengajuans = async (req, res) => {
             SELECT
                 p.*,
                 u.nama_lengkap,
+                u.nip,
                 m.plat_nomor,
                 m.merk,
                 m.tipe,
-                s.nama_sopir
+                s.nama_sopir,
+                a.catatan,
+                a.tanggal_approval
             FROM pengajuan_rental p
             JOIN users u
                 ON p.id_user = u.id_user
@@ -22,6 +25,8 @@ export const getPengajuans = async (req, res) => {
                 ON p.id_mobil = m.id_mobil
             LEFT JOIN sopir s
                 ON p.id_sopir = s.id_sopir
+            LEFT JOIN approval a
+                ON p.id_pengajuan = a.id_pengajuan
             ORDER BY p.id_pengajuan DESC
         `);
 
@@ -53,9 +58,15 @@ export const getPengajuanById = async (req, res) => {
             SELECT
                 p.*,
                 u.nama_lengkap,
+                u.nip,
                 m.plat_nomor,
                 m.merk,
-                s.nama_sopir
+                m.tipe,
+                m.kapasitas,
+                s.nama_sopir,
+                a.catatan,
+                a.tanggal_approval,
+                pr.nama_lengkap AS nama_pemroses
             FROM pengajuan_rental p
             JOIN users u
                 ON p.id_user = u.id_user
@@ -63,6 +74,10 @@ export const getPengajuanById = async (req, res) => {
                 ON p.id_mobil = m.id_mobil
             LEFT JOIN sopir s
                 ON p.id_sopir = s.id_sopir
+            LEFT JOIN approval a
+                ON p.id_pengajuan = a.id_pengajuan
+            LEFT JOIN users pr
+                ON a.id_admin = pr.id_user
             WHERE p.id_pengajuan = ?
         `, [id]);
 
@@ -72,7 +87,19 @@ export const getPengajuanById = async (req, res) => {
             });
         }
 
-        res.json(rows[0]);
+        const pengajuan = rows[0];
+
+        // Pegawai hanya boleh melihat pengajuan miliknya sendiri
+        if (
+            req.user.id_role === 2 &&
+            pengajuan.id_user !== req.user.id_user
+        ) {
+            return res.status(403).json({
+                message: "Anda tidak memiliki akses ke pengajuan ini"
+            });
+        }
+
+        res.json(pengajuan);
 
     } catch (error) {
 
@@ -99,22 +126,38 @@ export const getPengajuanByUser = async (req, res) => {
 
         const [rows] = await db.query(
             `
-            SELECT
-                p.*,
-                u.nama_lengkap,
-                m.plat_nomor,
-                m.merk,
-                m.tipe,
-                s.nama_sopir
-            FROM pengajuan_rental p
-            JOIN users u
-                ON p.id_user = u.id_user
-            JOIN mobil m
-                ON p.id_mobil = m.id_mobil
-            LEFT JOIN sopir s
-                ON p.id_sopir = s.id_sopir
-            WHERE p.id_user = ?
-            ORDER BY p.id_pengajuan DESC
+                SELECT
+                    p.*,
+
+                    u.nama_lengkap,
+
+                    m.plat_nomor,
+                    m.merk,
+                    m.tipe,
+
+                    s.nama_sopir,
+
+                    a.catatan,
+                    a.id_admin,
+                    a.tanggal_approval
+
+                FROM pengajuan_rental p
+
+                         JOIN users u
+                              ON p.id_user = u.id_user
+
+                         JOIN mobil m
+                              ON p.id_mobil = m.id_mobil
+
+                         LEFT JOIN sopir s
+                                   ON p.id_sopir = s.id_sopir
+
+                         LEFT JOIN approval a
+                                   ON p.id_pengajuan = a.id_pengajuan
+
+                WHERE p.id_user = ?
+
+                ORDER BY p.id_pengajuan DESC
             `,
             [id_user]
         );
@@ -123,18 +166,20 @@ export const getPengajuanByUser = async (req, res) => {
         res.json(rows);
 
 
-    } catch(error){
+    } catch(error) {
 
         console.log(error);
 
+
         res.status(500).json({
-            message:error.message
+
+            message: error.message
+
         });
 
     }
 
 };
-
 
 // ==============================
 // Menambahkan pengajuan
@@ -186,15 +231,11 @@ export const createPengajuan = async (req, res) => {
             });
         }
 
-        // Ambil estimasi biaya harian dari tabel mobil
-        const [mobil] = await db.query(
-            `
-    SELECT kapasitas, estimasi_biaya_harian
-    FROM mobil
-    WHERE id_mobil = ?
-    `,
-            [id_mobil]
-        );
+        const [mobil] = await db.query(`
+            SELECT kapasitas
+            FROM mobil
+            WHERE id_mobil = ?
+        `, [id_mobil]);
 
         if (mobil.length === 0) {
             return res.status(404).json({
@@ -264,16 +305,12 @@ export const createPengajuan = async (req, res) => {
                 });
             }
 
-        const estimasiBiayaHarian = mobil[0].estimasi_biaya_harian;
 
 
         const selisihHari =
             Math.ceil((tglKembali - tglBerangkat) / (1000 * 60 * 60 * 24)) + 1;
 
         const lama_penggunaan = selisihHari;
-
-// Hitung estimasi biaya
-        const estimasi_biaya = lama_penggunaan * estimasiBiayaHarian;
 
         const sql = `
             INSERT INTO pengajuan_rental
@@ -288,10 +325,9 @@ export const createPengajuan = async (req, res) => {
                 tanggal_berangkat,
                 tanggal_kembali,
                 jumlah_penumpang,
-                lama_penggunaan,
-                estimasi_biaya
+                lama_penggunaan
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         await db.query(sql, [
@@ -305,8 +341,7 @@ export const createPengajuan = async (req, res) => {
             tanggal_berangkat,
             tanggal_kembali,
             jumlah_penumpang,
-            lama_penggunaan,
-            estimasi_biaya
+            lama_penggunaan
         ]);
 
         res.status(201).json({
@@ -329,14 +364,22 @@ export const createPengajuan = async (req, res) => {
 // ==============================
 // Update pengajuan
 // ==============================
+
 export const updatePengajuan = async (req, res) => {
 
     try {
 
         const { id } = req.params;
 
+        // ==============================
+        // ID USER DIAMBIL DARI JWT
+        // BUKAN DARI BODY REQUEST
+        // ==============================
+
+        const id_user = req.user.id_user;
+
+
         const {
-            id_user,
             id_mobil,
             unit_kerja,
             butuh_sopir,
@@ -345,71 +388,157 @@ export const updatePengajuan = async (req, res) => {
             keperluan,
             tanggal_berangkat,
             tanggal_kembali,
-            jumlah_penumpang,
-            status
-        } = req.body
+            jumlah_penumpang
+        } = req.body;
 
-        if (!id_user || !id_mobil || !tujuan || !keperluan) {
-            return res.status(400).json({
-                message: "Data belum lengkap"
-            });
-        }
 
-        // Ambil estimasi biaya harian mobil
-        const [mobil] = await db.query(
-            `
-            SELECT kapasitas, estimasi_biaya_harian
-            FROM mobil
-            WHERE id_mobil = ?
-            `,
-            [id_mobil]
-        );
-
-        if (mobil.length === 0) {
-            return res.status(404).json({
-                message: "Mobil tidak ditemukan"
-            });
-        }
+        // ==============================
+        // VALIDASI DATA WAJIB
+        // ==============================
 
         if (
+            !id_mobil ||
             !unit_kerja ||
+            !tujuan ||
+            !keperluan ||
             !tanggal_berangkat ||
             !tanggal_kembali ||
             !jumlah_penumpang
         ) {
+
             return res.status(400).json({
                 message: "Semua data wajib harus diisi"
             });
+
         }
 
+
+        // ==============================
+        // CEK JUMLAH PENUMPANG
+        // ==============================
+
         if (jumlah_penumpang < 1) {
+
             return res.status(400).json({
                 message: "Jumlah penumpang minimal 1 orang"
             });
+
         }
 
-        const tglBerangkat = new Date(tanggal_berangkat);
-        const tglKembali = new Date(tanggal_kembali);
+
+        // ==============================
+        // CEK DATA PENGAJUAN
+        // HANYA MILIK USER LOGIN
+        // ==============================
+
+        const [pengajuan] = await db.query(
+            `
+            SELECT
+                id_pengajuan,
+                id_user,
+                status
+            FROM pengajuan_rental
+            WHERE id_pengajuan = ?
+              AND id_user = ?
+            `,
+            [
+                id,
+                id_user
+            ]
+        );
+
+
+        // ==============================
+        // PENGAJUAN TIDAK DITEMUKAN
+        // ==============================
+
+        if (pengajuan.length === 0) {
+
+            return res.status(404).json({
+                message:
+                    "Pengajuan tidak ditemukan atau bukan milik Anda"
+            });
+
+        }
+
+
+        // ==============================
+        // HANYA STATUS MENUNGGU
+        // YANG BOLEH DIUBAH
+        // ==============================
+
+        if (pengajuan[0].status !== "Menunggu") {
+
+            return res.status(400).json({
+                message:
+                    "Pengajuan yang sudah diproses tidak dapat diubah"
+            });
+
+        }
+
+
+        // ==============================
+        // CEK MOBIL
+        // ==============================
+
+        const [mobil] = await db.query(
+            `
+            SELECT kapasitas
+            FROM mobil
+            WHERE id_mobil = ?
+            `,
+            [
+                id_mobil
+            ]
+        );
+
+
+        if (mobil.length === 0) {
+
+            return res.status(404).json({
+                message: "Mobil tidak ditemukan"
+            });
+
+        }
+
+
+        // ==============================
+        // CEK TANGGAL
+        // ==============================
+
+        const tglBerangkat =
+            new Date(tanggal_berangkat);
+
+        const tglKembali =
+            new Date(tanggal_kembali);
+
 
         if (tglKembali < tglBerangkat) {
+
             return res.status(400).json({
-                message: "Tanggal kembali tidak boleh sebelum tanggal berangkat"
+                message:
+                    "Tanggal kembali tidak boleh sebelum tanggal berangkat"
             });
+
         }
 
-        // Cek bentrok jadwal mobil
+
+        // ==============================
+        // CEK BENTROK MOBIL
+        // ==============================
+
         const [jadwalMobil] = await db.query(
             `
-    SELECT id_pengajuan
-    FROM pengajuan_rental
-    WHERE id_mobil = ?
-      AND id_pengajuan <> ?
-      AND status IN ('Menunggu','Disetujui')
-      AND (
-            tanggal_berangkat <= ?
-        AND tanggal_kembali >= ?
-      )
-    `,
+            SELECT id_pengajuan
+            FROM pengajuan_rental
+            WHERE id_mobil = ?
+              AND id_pengajuan <> ?
+              AND status IN ('Menunggu', 'Disetujui')
+              AND (
+                    tanggal_berangkat <= ?
+                    AND tanggal_kembali >= ?
+              )
+            `,
             [
                 id_mobil,
                 id,
@@ -418,27 +547,38 @@ export const updatePengajuan = async (req, res) => {
             ]
         );
 
+
         if (jadwalMobil.length > 0) {
+
             return res.status(400).json({
-                message: "Mobil sudah digunakan pada rentang tanggal tersebut"
+                message:
+                    "Mobil sudah digunakan pada rentang tanggal tersebut"
             });
+
         }
 
 
-        if (butuh_sopir === "Ya" && id_sopir) {
+        // ==============================
+        // CEK BENTROK SOPIR
+        // ==============================
+
+        if (
+            butuh_sopir === "Ya" &&
+            id_sopir
+        ) {
 
             const [jadwalSopir] = await db.query(
                 `
-        SELECT id_pengajuan
-        FROM pengajuan_rental
-        WHERE id_sopir = ?
-          AND id_pengajuan <> ?
-          AND status IN ('Menunggu','Disetujui')
-          AND (
-                tanggal_berangkat <= ?
-            AND tanggal_kembali >= ?
-          )
-        `,
+                SELECT id_pengajuan
+                FROM pengajuan_rental
+                WHERE id_sopir = ?
+                  AND id_pengajuan <> ?
+                  AND status IN ('Menunggu', 'Disetujui')
+                  AND (
+                        tanggal_berangkat <= ?
+                        AND tanggal_kembali >= ?
+                  )
+                `,
                 [
                     id_sopir,
                     id,
@@ -447,79 +587,113 @@ export const updatePengajuan = async (req, res) => {
                 ]
             );
 
+
             if (jadwalSopir.length > 0) {
+
                 return res.status(400).json({
-                    message: "Sopir sudah memiliki jadwal pada rentang tanggal tersebut"
+                    message:
+                        "Sopir sudah memiliki jadwal pada rentang tanggal tersebut"
                 });
+
             }
 
         }
 
 
-        const kapasitasMobil = mobil[0].kapasitas;
+        // ==============================
+        // CEK KAPASITAS MOBIL
+        // ==============================
 
-        if (jumlah_penumpang > kapasitasMobil) {
+        const kapasitasMobil =
+            mobil[0].kapasitas;
+
+
+        if (
+            jumlah_penumpang >
+            kapasitasMobil
+        ) {
+
             return res.status(400).json({
-                message: `Jumlah penumpang melebihi kapasitas mobil (${kapasitasMobil} orang)`
+                message:
+                    `Jumlah penumpang melebihi kapasitas mobil (${kapasitasMobil} orang)`
             });
+
         }
 
 
+        // ==============================
+        // HITUNG LAMA PENGGUNAAN
+        // ==============================
 
-        const estimasiBiayaHarian = mobil[0].estimasi_biaya_harian;
-
-// Hitung lama penggunaan
         const lama_penggunaan =
-            Math.ceil((tglKembali - tglBerangkat) / (1000 * 60 * 60 * 24)) + 1;
+            Math.ceil(
+                (
+                    tglKembali -
+                    tglBerangkat
+                ) /
+                (1000 * 60 * 60 * 24)
+            ) + 1;
 
-// Hitung estimasi biaya
-        const estimasi_biaya =
-            lama_penggunaan * estimasiBiayaHarian;
+
+        // ==============================
+        // UPDATE DATA
+        // STATUS TETAP MENUNGGU
+        // ==============================
 
         const [result] = await db.query(
-            `UPDATE pengajuan_rental
-             SET
-                id_user=?,
-                id_mobil=?,
-                unit_kerja=?,
-                butuh_sopir=?,
-                id_sopir=?,
-                tujuan=?,
-                keperluan=?,
-                tanggal_berangkat=?,
-                tanggal_kembali=?,
-                jumlah_penumpang=?,
-                lama_penggunaan=?,
-                estimasi_biaya=?,
-                status=?
-             WHERE id_pengajuan=?`,
+            `
+            UPDATE pengajuan_rental
+            SET
+                id_mobil = ?,
+                unit_kerja = ?,
+                butuh_sopir = ?,
+                id_sopir = ?,
+                tujuan = ?,
+                keperluan = ?,
+                tanggal_berangkat = ?,
+                tanggal_kembali = ?,
+                jumlah_penumpang = ?,
+                lama_penggunaan = ?
+            WHERE id_pengajuan = ?
+              AND id_user = ?
+              AND status = 'Menunggu'
+            `,
             [
-                id_user,
                 id_mobil,
                 unit_kerja,
                 butuh_sopir,
-                id_sopir,
+                id_sopir || null,
                 tujuan,
                 keperluan,
                 tanggal_berangkat,
                 tanggal_kembali,
                 jumlah_penumpang,
                 lama_penggunaan,
-                estimasi_biaya,
-                status,
-                id
+                id,
+                id_user
             ]
         );
 
+
         if (result.affectedRows === 0) {
-            return res.status(404).json({
-                message: "Pengajuan tidak ditemukan"
+
+            return res.status(400).json({
+                message:
+                    "Pengajuan tidak dapat diubah"
             });
+
         }
 
+
+        // ==============================
+        // RESPONSE
+        // ==============================
+
         res.json({
-            message: "Pengajuan berhasil diupdate"
+            message:
+                "Pengajuan berhasil diupdate"
         });
+
 
     } catch (error) {
 
@@ -537,26 +711,107 @@ export const updatePengajuan = async (req, res) => {
 // ==============================
 // Hapus pengajuan
 // ==============================
+
 export const deletePengajuan = async (req, res) => {
 
     try {
 
         const { id } = req.params;
 
-        const [result] = await db.query(
-            "DELETE FROM pengajuan_rental WHERE id_pengajuan = ?",
-            [id]
+        // ==============================
+        // USER LOGIN DARI JWT
+        // ==============================
+
+        const id_user = req.user.id_user;
+
+
+        // ==============================
+        // CEK PENGAJUAN
+        // HARUS MILIK USER LOGIN
+        // ==============================
+
+        const [pengajuan] = await db.query(
+            `
+            SELECT
+                id_pengajuan,
+                id_user,
+                status
+            FROM pengajuan_rental
+            WHERE id_pengajuan = ?
+              AND id_user = ?
+            `,
+            [
+                id,
+                id_user
+            ]
         );
 
-        if (result.affectedRows === 0) {
+
+        // ==============================
+        // PENGAJUAN TIDAK DITEMUKAN
+        // ==============================
+
+        if (pengajuan.length === 0) {
+
             return res.status(404).json({
-                message: "Pengajuan tidak ditemukan"
+                message:
+                    "Pengajuan tidak ditemukan atau bukan milik Anda"
             });
+
         }
 
+
+        // ==============================
+        // HANYA MENUNGGU YANG BOLEH DIHAPUS
+        // ==============================
+
+        if (pengajuan[0].status !== "Menunggu") {
+
+            return res.status(400).json({
+                message:
+                    "Pengajuan yang sudah diproses tidak dapat dihapus"
+            });
+
+        }
+
+
+        // ==============================
+        // HAPUS PENGAJUAN
+        // ==============================
+
+        const [result] = await db.query(
+            `
+            DELETE FROM pengajuan_rental
+            WHERE id_pengajuan = ?
+              AND id_user = ?
+              AND status = 'Menunggu'
+            `,
+            [
+                id,
+                id_user
+            ]
+        );
+
+
+        if (result.affectedRows === 0) {
+
+            return res.status(400).json({
+                message:
+                    "Pengajuan tidak dapat dihapus"
+            });
+
+        }
+
+
+        // ==============================
+        // RESPONSE
+        // ==============================
+
         res.json({
-            message: "Pengajuan berhasil dihapus"
+            message:
+                "Pengajuan berhasil dihapus"
         });
+
 
     } catch (error) {
 
@@ -570,7 +825,6 @@ export const deletePengajuan = async (req, res) => {
 
 };
 
-
 // ==============================
 // Update status pengajuan (Admin)
 // ==============================
@@ -581,23 +835,31 @@ export const updateStatusPengajuan = async (req, res) => {
 
         const { id } = req.params;
 
-        const { status } = req.body;
+
+        const {
+            status,
+            catatan
+        } = req.body;
 
 
-        if (!status) {
+
+        if(!status){
 
             return res.status(400).json({
-                message: "Status wajib diisi"
+                message:"Status wajib diisi"
             });
 
         }
 
 
+
+        // update status pengajuan
+
         await db.query(
             `
-            UPDATE pengajuan_rental
-            SET status=?
-            WHERE id_pengajuan=?
+                UPDATE pengajuan_rental
+                SET status=?
+                WHERE id_pengajuan=?
             `,
             [
                 status,
@@ -606,18 +868,55 @@ export const updateStatusPengajuan = async (req, res) => {
         );
 
 
+
+
+
+        // simpan approval admin
+
+        await db.query(
+            `
+            INSERT INTO approval
+            (
+                id_pengajuan,
+                id_admin,
+                status,
+                catatan
+            )
+            VALUES (?,?,?,?)
+            `,
+            [
+                id,
+                req.user.id_user,
+                status,
+                catatan || null
+            ]
+        );
+
+
+
+
+
         res.json({
-            message: "Status pengajuan berhasil diubah"
+
+            message:
+                "Status pengajuan berhasil diperbarui"
+
         });
 
 
-    } catch(error) {
+
+    }catch(error){
+
 
         console.log(error);
 
+
         res.status(500).json({
+
             message:error.message
+
         });
+
 
     }
 

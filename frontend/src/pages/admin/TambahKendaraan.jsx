@@ -1,19 +1,22 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
+import BackButton from "../../components/BackButton";
 
 
 function TambahKendaraan(){
 
-    const [form, setForm] = useState({
+    const navigate = useNavigate();
+
+
+    const [form,setForm] = useState({
 
         plat_nomor:"",
         merk:"",
         tipe:"",
         tahun:"",
         warna:"",
-        kapasitas:"",
-        estimasi_biaya_harian:"",
-        status:"Tersedia"
+        kapasitas:""
 
     });
 
@@ -24,6 +27,7 @@ function TambahKendaraan(){
         setForm({
 
             ...form,
+
             [e.target.name]: e.target.value
 
         });
@@ -39,199 +43,243 @@ function TambahKendaraan(){
 
         try{
 
-            await api.post("/mobil", form);
+
+            await api.post(
+                "/mobil",
+                form
+            );
 
 
             alert("Kendaraan berhasil ditambahkan");
 
 
-            window.location.href="/admin/kendaraan";
+            navigate("/admin/kendaraan");
+
 
 
         }catch(error){
 
+
             console.log(error);
+
 
             alert(
                 error.response?.data?.message ||
                 "Gagal menambahkan kendaraan"
             );
 
+
         }
+
 
     };
 
 
 
+
     return(
+
 
         <div>
 
-            <h1>
-                Tambah Kendaraan
-            </h1>
+
+            <BackButton
+                to="/admin/kendaraan"
+                label="Kembali ke Kendaraan"
+            />
 
 
-            <form onSubmit={handleSubmit}>
+            <div
+                style={{
+                    marginBottom: "28px"
+                }}
+            >
 
-
-                <div>
-
-                    <label>
-                        Plat Nomor
-                    </label>
-
-                    <br/>
-
-                    <input
-                        name="plat_nomor"
-                        onChange={handleChange}
-                    />
-
+                <div
+                    style={{
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        color: "#2563eb",
+                        marginBottom: "7px",
+                        letterSpacing: "0.3px"
+                    }}
+                >
+                    MASTER DATA
                 </div>
 
+                <h1
+                    style={{
+                        margin: 0,
+                        fontSize: "32px",
+                        fontWeight: "700",
+                        color: "#0f172a",
+                        lineHeight: "1.2"
+                    }}
+                >
+                    Tambah Kendaraan
+                </h1>
+
+                <p
+                    style={{
+                        margin: "8px 0 0 0",
+                        color: "#64748b",
+                        fontSize: "14px"
+                    }}
+                >
+                    Tambahkan data kendaraan dinas
+                </p>
+
+            </div>
 
 
-                <br/>
+            <form
+                onSubmit={handleSubmit}
 
-
-
-                <div>
-
-                    <label>
-                        Merk
-                    </label>
-
-                    <br/>
-
-                    <input
-                        name="merk"
-                        onChange={handleChange}
-                    />
-
-                </div>
-
-
-
-                <br/>
-
-
-
-                <div>
-
-                    <label>
-                        Tipe
-                    </label>
-
-                    <br/>
-
-                    <input
-                        name="tipe"
-                        onChange={handleChange}
-                    />
-
-                </div>
+                style={{
+                    width:"500px",
+                    margin:"auto"
+                }}
+            >
 
 
 
-                <br/>
+                {
+                    [
+
+                        {
+                            label:"Plat Nomor",
+                            name:"plat_nomor"
+                        },
+
+                        {
+                            label:"Merk",
+                            name:"merk"
+                        },
+
+                        {
+                            label:"Tipe",
+                            name:"tipe"
+                        },
+
+                        {
+                            label:"Tahun",
+                            name:"tahun"
+                        },
+
+                        {
+                            label:"Warna",
+                            name:"warna"
+                        },
+
+                        {
+                            label:"Kapasitas",
+                            name:"kapasitas"
+                        }
+
+
+                    ].map((item)=>(
+
+
+                        <div
+                            key={item.name}
+
+                            style={{
+                                marginBottom:"20px"
+                            }}
+                        >
+
+
+                            <label>
+
+                                {item.label}
+
+                            </label>
 
 
 
-                <div>
+                            <input
 
-                    <label>
-                        Tahun
-                    </label>
+                                type="text"
 
-                    <br/>
+                                name={item.name}
 
-                    <input
-                        name="tahun"
-                        type="number"
-                        onChange={handleChange}
-                    />
+                                value={form[item.name]}
 
-                </div>
+                                onChange={handleChange}
 
 
-                <br/>
+                                style={{
 
-                <div>
+                                    width:"100%",
 
-                    <label>
-                        Warna
-                    </label>
+                                    padding:"12px",
 
-                    <br/>
+                                    marginTop:"8px",
 
-                    <input
-                        name="warna"
-                        onChange={handleChange}
-                    />
+                                    border:"1px solid #cbd5e1",
 
-                </div>
+                                    borderRadius:"8px",
+
+                                    boxSizing:"border-box"
+
+                                }}
+
+                            />
 
 
 
-                <br/>
+                        </div>
+
+
+                    ))
+
+                }
 
 
 
-                <div>
 
-                    <label>
-                        Kapasitas
-                    </label>
+                <button
 
-                    <br/>
-
-                    <input
-                        name="kapasitas"
-                        type="number"
-                        onChange={handleChange}
-                    />
-
-                </div>
+                    type="submit"
 
 
-                <br/>
+                    style={{
 
-                <div>
+                        width:"100%",
 
-                    <label>
-                        Estimasi Biaya Harian
-                    </label>
+                        background:"#211b8f",
 
-                    <br/>
+                        color:"white",
 
-                    <input
-                        name="estimasi_biaya_harian"
-                        type="number"
-                        onChange={handleChange}
-                    />
+                        padding:"12px",
 
-                </div>
+                        border:"none",
 
+                        borderRadius:"8px",
 
+                        cursor:"pointer",
 
-                <br/>
+                        fontSize:"16px"
 
+                    }}
 
-
-                <button type="submit">
+                >
 
                     Simpan
 
+
                 </button>
+
 
 
             </form>
 
 
+
         </div>
 
-    );
+
+    )
 
 }
 

@@ -66,10 +66,9 @@ export const getMobilById = async (req, res) => {
 // ==============================
 // Menambahkan mobil
 // ==============================
-export const createMobil = async (req, res) => {
+export const createMobil = async(req,res)=>{
 
-    try {
-        console.log(req.body);
+    try{
 
         const {
             plat_nomor,
@@ -77,13 +76,12 @@ export const createMobil = async (req, res) => {
             tipe,
             tahun,
             warna,
-            kapasitas,
-            status,
-            foto,
-            estimasi_biaya_harian
+            kapasitas
         } = req.body;
 
-        const sql = `
+
+        await db.query(
+            `
             INSERT INTO mobil
             (
                 plat_nomor,
@@ -91,36 +89,32 @@ export const createMobil = async (req, res) => {
                 tipe,
                 tahun,
                 warna,
-                kapasitas,
-                status,
-                foto,
-                estimasi_biaya_harian
+                kapasitas
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `;
+            VALUES (?,?,?,?,?,?)
+            `,
+            [
+                plat_nomor,
+                merk,
+                tipe,
+                tahun,
+                warna,
+                kapasitas
+            ]
+        );
 
-        await db.query(sql, [
-            plat_nomor,
-            merk,
-            tipe,
-            tahun,
-            warna,
-            kapasitas,
-            status,
-            foto,
-            estimasi_biaya_harian
-        ]);
 
-        res.status(201).json({
-            message: "Mobil berhasil ditambahkan"
+        res.json({
+            message:"Mobil berhasil ditambahkan"
         });
 
-    } catch (error) {
+
+    }catch(error){
 
         console.log(error);
 
         res.status(500).json({
-            message: error.message
+            message:error.message
         });
 
     }
@@ -145,36 +139,36 @@ export const updateMobil = async (req, res) => {
             warna,
             kapasitas,
             status,
-            foto,
             estimasi_biaya_harian
         } = req.body;
 
-        const [result] = await db.query(
-            `UPDATE mobil
-             SET
-                plat_nomor=?,
-                merk=?,
-                tipe=?,
-                tahun=?,
-                warna=?,
-                kapasitas=?,
-                status=?,
-                foto=?,
-                estimasi_biaya_harian=?
-             WHERE id_mobil=?`,
-            [
-                plat_nomor,
-                merk,
-                tipe,
-                tahun,
-                warna,
-                kapasitas,
-                status,
-                foto,
-                estimasi_biaya_harian,
-                id
-            ]
-        );
+        const [result] =
+            await db.query(
+                `
+                    INSERT INTO mobil
+                    (
+                        plat_nomor,
+                        merk,
+                        tipe,
+                        tahun,
+                        warna,
+                        kapasitas,
+                        status,
+                        estimasi_biaya_harian
+                    )
+                    VALUES (?,?,?,?,?,?,?,?)
+                `,
+                [
+                    plat_nomor,
+                    merk,
+                    tipe,
+                    tahun,
+                    warna,
+                    kapasitas,
+                    status || "Tersedia",
+                    estimasi_biaya_harian || 0
+                ]
+            );
 
         if (result.affectedRows === 0) {
             return res.status(404).json({

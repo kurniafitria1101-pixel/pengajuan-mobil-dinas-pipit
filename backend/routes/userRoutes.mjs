@@ -6,7 +6,9 @@ import {
     createUser,
     updateUser,
     deleteUser,
-    updateStatusUser
+    updateStatusUser,
+    getPegawaiNonaktif,
+    aktifkanPegawai
 } from '../controllers/userController.mjs';
 
 import { verifyToken } from '../middlewares/authMiddleware.mjs';
@@ -16,6 +18,12 @@ const router = express.Router();
 
 // Menampilkan semua user
 router.get('/', verifyToken, authorizeRole(1), getUsers);
+
+// Menampilkan Pegawai berstatus Nonaktif (menunggu verifikasi Admin)
+router.get('/pegawai/nonaktif', verifyToken, authorizeRole(1), getPegawaiNonaktif);
+
+// Aktivasi akun Pegawai oleh Admin
+router.patch('/:id/aktifkan', verifyToken, authorizeRole(1), aktifkanPegawai);
 
 // Menampilkan user berdasarkan ID
 router.get('/:id', verifyToken, authorizeRole(1), getUserById);

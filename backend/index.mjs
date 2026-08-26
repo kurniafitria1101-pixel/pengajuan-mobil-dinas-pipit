@@ -43,6 +43,8 @@ app.use('/api/dashboard', dashboardRoutes);
 // bagian membuat laporan seluruhnya
 app.use("/api/laporan", laporanRoutes);
 
+"http://localhost:3000/api/users/pegawai/nonaktif"
+
 
 app.listen(port, () => {
     console.log(`Server berjalan di http://localhost:${port}`);

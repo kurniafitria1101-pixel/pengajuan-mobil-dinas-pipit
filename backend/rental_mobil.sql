@@ -79,19 +79,60 @@ desc users;                                                                     
 delete from users;
 alter table users AUTO_INCREMENT = 1;
 
-insert into users                                                               #menambahkan data ke tabel users.
-(id_role,nama_lengkap,nip,username,password,email,no_hp)                        #menentukan kolom mana saja yang akan di isi
-values                                                                          #nilai yg dimasukan ke setiap kolom
+INSERT INTO users
+(id_role,nama_lengkap,nip,username,password,email,no_hp,status)
+VALUES
     (
-    1,                                                                              #ini adalah kode atau user memiliki role 1(angka 1/kode 1) yg dimana disitem no 1 adalah admin.
-    'Admin Dion',                                                                   #nama lengkap  pengguna/nama admin
-    '197812122005011001',                                                           #nip
-    'admin',                                                                        #ini adlh usernamenya
-    'admin123',                                                                     #passwordnya.  (untuk database, nanti diaplikasi akan i enkripsi)
-    'admin@pemda.go.id',                                                            #email admin
-    '081243714861'                                                                  #no.tlp admin
+        1,
+        'Admin Dion',
+        '197812122005011001',
+        'admin',
+        'admin123',
+        'admin@pemda.go.id',
+        '081243714861',
+        'Aktif'
+    ),
+    (
+        2,
+        'Pegawai Dinas',
+        '199001012020011001',
+        'pegawai',
+        'pegawai123',
+        'pegawai@pemda.go.id',
+        '08123456789',
+        'Aktif'
     );
-select * from users;
+
+SELECT * FROM users;
+
+INSERT INTO users
+(id_role,nama_lengkap,nip,username,password,email,no_hp,status)
+VALUES
+    (
+        2,
+        'Pegawai Dinas',
+        '199001012020011001',
+        'pegawai',
+        'pegawai123',
+        'pegawai@pemda.go.id',
+        '08123456789',
+        'Aktif'
+    );
+
+INSERT INTO users
+(id_role,nama_lengkap,nip,username,password,email,no_hp,status)
+VALUES
+    (
+        3,
+        'Pimpinan Dinas',
+        '197901012005011001',
+        'pimpinan',
+        'pimpinan123',
+        'pimpinan@pemda.go.id',
+        '08123456780',
+        'Aktif'
+    );
+
 
 
 -- ============================
@@ -216,6 +257,9 @@ SELECT * FROM pengajuan_rental LIMIT 1;
 UPDATE pengajuan_rental
 SET lama_penggunaan = 1
 WHERE id_pengajuan = 1;
+
+ALTER TABLE pengajuan_rental
+    ADD COLUMN lama_penggunaan INT NOT NULL DEFAULT 1;
 
 
 -- ==============================================

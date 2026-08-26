@@ -222,6 +222,102 @@ export const deleteUser = async (req, res) => {
 
 
 // ====================================
+// Menampilkan Pegawai dengan status Nonaktif
+// (khusus verifikasi akun oleh Admin)
+// ====================================
+export const getPegawaiNonaktif = async (req, res) => {
+
+    try {
+
+        const [rows] = await db.query(
+            `SELECT
+                id_user,
+                nama_lengkap,
+                nip,
+                username,
+                email,
+                no_hp,
+                status,
+                created_at
+             FROM users
+             WHERE id_role = 2 AND status = 'Nonaktif'
+             ORDER BY created_at DESC`
+        );
+
+        res.json(rows);
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            message: error.message
+        });
+
+    }
+
+};
+
+
+// ====================================
+// Aktivasi Akun Pegawai oleh Admin
+// ====================================
+export const aktifkanPegawai = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        const [rows] = await db.query(
+            "SELECT id_user, id_role, status FROM users WHERE id_user = ?",
+            [id]
+        );
+
+        if (rows.length === 0) {
+            return res.status(404).json({
+                message: "User tidak ditemukan"
+            });
+        }
+
+        const target = rows[0];
+
+        if (target.id_role !== 2) {
+            return res.status(403).json({
+                message: "Hanya akun Pegawai yang dapat diaktifkan melalui endpoint ini"
+            });
+        }
+
+        const [result] = await db.query(
+            `UPDATE users
+             SET status = 'Aktif'
+             WHERE id_user = ? AND id_role = 2`,
+            [id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "User tidak ditemukan"
+            });
+        }
+
+        res.json({
+            message: "Akun Pegawai berhasil diaktifkan"
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            message: error.message
+        });
+
+    }
+
+};
+
+
+// ====================================
 // Update Status User (Aktif / Nonaktif)
 // ====================================
 export const updateStatusUser = async (req, res) => {

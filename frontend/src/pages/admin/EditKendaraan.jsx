@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../../api/axios";
+import BackButton from "../../components/BackButton";
 
 
 function EditKendaraan(){
@@ -102,10 +103,53 @@ function EditKendaraan(){
 
         <div>
 
-            <h1>
-                Edit Kendaraan
-            </h1>
+            <BackButton
+                to="/admin/kendaraan"
+                label="Kembali ke Kendaraan"
+            />
 
+
+            <div
+                style={{
+                    marginBottom: "24px"
+                }}
+            >
+
+                <div
+                    style={{
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        color: "#2563eb",
+                        marginBottom: "7px",
+                        letterSpacing: "0.3px"
+                    }}
+                >
+                    MASTER DATA
+                </div>
+
+                <h1
+                    style={{
+                        margin: 0,
+                        fontSize: "32px",
+                        fontWeight: "700",
+                        color: "#0f172a",
+                        lineHeight: "1.2"
+                    }}
+                >
+                    Edit Kendaraan
+                </h1>
+
+                <p
+                    style={{
+                        margin: "8px 0 0 0",
+                        color: "#64748b",
+                        fontSize: "14px"
+                    }}
+                >
+                    Perbarui data kendaraan dinas
+                </p>
+
+            </div>
 
 
             <form onSubmit={handleSubmit}>
@@ -209,6 +253,37 @@ function EditKendaraan(){
                     value={form.kapasitas}
                     onChange={handleChange}
                 />
+
+
+                <br/><br/>
+
+                <label>
+                    Status
+                </label>
+
+                <br/>
+
+                <select
+                    name="status"
+                    value={form.status}
+                    onChange={handleChange}
+                >
+
+                    <option value="Tersedia">
+                        Tersedia
+                    </option>
+
+
+                    <option value="Dipakai">
+                        Dipakai
+                    </option>
+
+
+                    <option value="Servis">
+                        Servis
+                    </option>
+
+                </select>
 
 
                 <br/><br/>

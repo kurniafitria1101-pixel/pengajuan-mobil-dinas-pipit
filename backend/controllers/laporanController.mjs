@@ -20,6 +20,7 @@ export const getLaporan = async (req, res) => {
         u.nama_lengkap,
         m.plat_nomor,
         m.merk,
+        m.tipe,
         s.nama_sopir,
         p.unit_kerja,
         p.tujuan,
@@ -27,8 +28,12 @@ export const getLaporan = async (req, res) => {
         DATE_FORMAT(p.tanggal_berangkat, '%Y-%m-%d') AS tanggal_berangkat,
         DATE_FORMAT(p.tanggal_kembali, '%Y-%m-%d') AS tanggal_kembali,
         p.lama_penggunaan,
-        p.estimasi_biaya,
-        p.status
+        p.jumlah_penumpang,
+        p.butuh_sopir,
+        p.status,
+        a.catatan,
+        a.tanggal_approval,
+        pr.nama_lengkap AS nama_pemroses
     FROM pengajuan_rental p
     JOIN users u
         ON p.id_user = u.id_user
@@ -36,6 +41,10 @@ export const getLaporan = async (req, res) => {
         ON p.id_mobil = m.id_mobil
     LEFT JOIN sopir s
         ON p.id_sopir = s.id_sopir
+    LEFT JOIN approval a
+        ON p.id_pengajuan = a.id_pengajuan
+    LEFT JOIN users pr
+        ON a.id_admin = pr.id_user
 `;
 
         const params = [];
